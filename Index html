@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔥 Fogo Sessions Quiz 🔥</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .quiz-box {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 600px;
+      padding: 24px;
+    }
+    h1 {
+      text-align: center;
+      color: #1f2937;
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 2px solid #e5e7eb;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .options button:hover {
+      background: #e5e7eb;
+    }
+    .options button.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #065f46;
+    }
+    .options button.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+    .next-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .next-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .score {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h1>🔥 Fogo Sessions Quiz 🔥</h1>
+    <div id="quiz">
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <button id="nextBtn" class="next-btn" disabled>Next</button>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What is the primary purpose of Fogo Sessions?",
+        options: [
+          "To allow token creation without fees",
+          "To enable users to interact with apps without paying gas or signing each transaction",
+          "To enable cross-chain transfers",
+          "To provide wallet backup services",
+        ],
+        correct: 1,
+      },
+      {
+        question: "What kind of tokens do Fogo Sessions support?",
+        options: [
+          "Native FOGO only",
+          "ERC-20 tokens",
+          "SPL tokens (on Fogo)",
+          "NFTs only",
+        ],
+        correct: 2,
+      },
+      {
+        question: "Which is NOT a protection mechanism?",
+        options: [
+          "Domain field validation",
+          "Session expiry and renewal",
+          "Unlimited access by default",
+          "Scoped permissions",
+        ],
+        correct: 2,
+      },
+      {
+        question: "Fogo Sessions are described as:",
+        options: [
+          "Gasless. Wallet-Agnostic. Built for Traders.",
+          "Only for institutions",
+          "Limited to NFTs",
+          "Manual signing required",
+        ],
+        correct: 0,
+      },
+      {
+        question: "Wallet-agnostic means:",
+        options: [
+          "Only one wallet works",
+          "Any SVM-compatible wallet works",
+          "Wallets deprecated",
+          "Only hardware wallets",
+        ],
+        correct: 1,
+      },
+      {
+        question: "Fogo uses which architecture?",
+        options: [
+          "EVM",
+          "Custom VM",
+          "Solana’s SVM",
+          "Bitcoin UTXO",
+        ],
+        correct: 2,
+      },
+      {
+        question: "Props required for <FogoSessionProvider />?",
+        options: [
+          "sponsor public key",
+          "paymasterUrl",
+          "endpoint (RPC URL)",
+          "All of the above",
+        ],
+        correct: 3,
+      },
+      {
+        question: "Fogo Testnet block time:",
+        options: ["1s", "40ms", "500ms", "5s"],
+        correct: 1,
+      },
+      {
+        question: "Main benefit for users:",
+        options: [
+          "Manual signing required",
+          "Apps can cover gas fees",
+          "Users pay gas for rewards",
+          "Only token transfers",
+        ],
+        correct: 1,
+      },
+      {
+        question: "React hook for session state:",
+        options: [
+          "useWallet()",
+          "useSession()",
+          "useFogo()",
+          "useGasless()",
+        ],
+        correct: 1,
+      },
+    ];
+
+    let current = 0;
+    let score = 0;
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreEl = document.getElementById("score");
+
+    function loadQuestion() {
+      const q = quizData[current];
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i, q.correct, btn);
+        optionsEl.appendChild(btn);
+      });
+      nextBtn.disabled = true;
+      scoreEl.textContent = "";
+    }
+
+    function selectAnswer(selected, correct, btn) {
+      const allButtons = optionsEl.querySelectorAll("button");
+      allButtons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correct) b.classList.add("correct");
+        if (i === selected && i !== correct) b.classList.add("wrong");
+      });
+      if (selected === correct) score++;
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      current++;
+      if (current < quizData.length) {
+        loadQuestion();
+      } else {
+        showScore();
+      }
+    });
+
+    function showScore() {
+      questionEl.textContent = "🎉 Quiz Completed!";
+      optionsEl.innerHTML = "";
+      nextBtn.style.display = "none";
+      scoreEl.textContent = `Your Score: ${score} / ${quizData.length}`;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
